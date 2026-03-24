@@ -1,0 +1,2118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>From Zero to Hero - Enterprise Observability Framework</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #049FD9;
+            --primary-dark: #0378B5;
+            --dark-bg: #0A0E1A;
+            --card-bg: #1A2332;
+            --accent-green: #00C48C;
+            --accent-orange: #F5A623;
+            --accent-red: #F25C6E;
+            --accent-purple: #7B61FF;
+            --text-primary: #FFFFFF;
+            --text-secondary: #A0AEC0;
+            --border-color: #2D3748;
+            --hover-bg: #232F45;
+        }
+
+        html.light-mode {
+            --dark-bg: #FFFFFF;
+            --card-bg: #F7FAFC;
+            --text-primary: #1A202C;
+            --text-secondary: #4A5568;
+            --border-color: #E2E8F0;
+            --hover-bg: #EDF2F7;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--dark-bg);
+            color: var(--text-primary);
+            line-height: 1.6;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Sticky Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 70px;
+        }
+
+        .nav-logo {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+            flex: 1;
+            margin-left: 50px;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: color 0.3s ease;
+            cursor: pointer;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--primary);
+        }
+
+        .nav-controls {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .mode-toggle {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 20px;
+            transition: color 0.3s ease;
+            padding: 8px;
+        }
+
+        .mode-toggle:hover {
+            color: var(--primary);
+        }
+
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+            gap: 5px;
+        }
+
+        .hamburger span {
+            width: 25px;
+            height: 2px;
+            background: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+
+        .progress-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--accent-green));
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* Main Content */
+        main {
+            margin-top: 70px;
+            padding: 0;
+        }
+
+        .section {
+            min-height: 100vh;
+            padding: 60px 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.8s ease;
+        }
+
+        .section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .section-header {
+            margin-bottom: 50px;
+        }
+
+        .section-title {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, var(--primary), var(--accent-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .section-subtitle {
+            font-size: 18px;
+            color: var(--text-secondary);
+            max-width: 600px;
+        }
+
+        /* Overview Section */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin: 50px 0;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: default;
+        }
+
+        .stat-card:hover {
+            border-color: var(--primary);
+            background: var(--hover-bg);
+            transform: translateY(-5px);
+        }
+
+        .stat-number {
+            font-size: 48px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        .stat-source {
+            font-size: 12px;
+            color: var(--accent-orange);
+            margin-top: 10px;
+            font-style: italic;
+        }
+
+        /* Assessment Section */
+        .quiz-container {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 40px;
+            margin: 30px 0;
+        }
+
+        .quiz-question {
+            margin-bottom: 40px;
+            padding-bottom: 40px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .quiz-question:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .question-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--text-primary);
+        }
+
+        .question-number {
+            display: inline-block;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            text-align: center;
+            line-height: 32px;
+            margin-right: 10px;
+            font-weight: 700;
+            font-size: 12px;
+        }
+
+        .quiz-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .quiz-option {
+            background: var(--hover-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .quiz-option:hover {
+            border-color: var(--primary);
+            background: var(--dark-bg);
+        }
+
+        .quiz-option.selected {
+            border-color: var(--primary);
+            background: var(--dark-bg);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .assessment-submit {
+            background: linear-gradient(135deg, var(--primary), var(--accent-green));
+            border: none;
+            color: white;
+            padding: 16px 40px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 30px;
+        }
+
+        .assessment-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(4, 159, 217, 0.3);
+        }
+
+        /* Results Section */
+        .results-container {
+            display: none;
+            margin-top: 50px;
+        }
+
+        .results-container.show {
+            display: block;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin: 40px 0;
+        }
+
+        .radar-container {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .results-text {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .maturity-level {
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .maturity-label {
+            font-size: 18px;
+            color: var(--text-secondary);
+            margin-bottom: 30px;
+        }
+
+        .domain-scores {
+            display: grid;
+            gap: 15px;
+        }
+
+        .domain-score {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: var(--hover-bg);
+            border-radius: 8px;
+        }
+
+        .domain-name {
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .domain-bar {
+            flex: 1;
+            height: 8px;
+            background: var(--border-color);
+            border-radius: 4px;
+            margin: 0 15px;
+            overflow: hidden;
+        }
+
+        .domain-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent-green));
+            width: 0%;
+            transition: width 0.6s ease;
+        }
+
+        .domain-value {
+            font-weight: 600;
+            color: var(--primary);
+            min-width: 30px;
+            text-align: right;
+        }
+
+        .recommendations {
+            background: var(--card-bg);
+            border: 1px solid var(--accent-green);
+            border-radius: 12px;
+            padding: 30px;
+            margin-top: 30px;
+        }
+
+        .recommendations h3 {
+            color: var(--accent-green);
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+
+        .recommendation-item {
+            padding: 15px;
+            background: var(--hover-bg);
+            border-left: 3px solid var(--primary);
+            margin-bottom: 15px;
+            border-radius: 4px;
+        }
+
+        .recommendation-item strong {
+            color: var(--primary);
+        }
+
+        /* Maturity Level Cards */
+        .level-container {
+            margin-bottom: 40px;
+        }
+
+        .level-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .level-indicator {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 24px;
+            color: white;
+        }
+
+        .level-1 { background: #FF6B6B; }
+        .level-2 { background: var(--accent-orange); }
+        .level-3 { background: var(--primary); }
+        .level-4 { background: var(--accent-purple); }
+        .level-5 { background: var(--accent-green); }
+
+        .level-info h3 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .level-info p {
+            color: var(--text-secondary);
+            font-size: 16px;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 15px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            border: 2px solid var(--border-color);
+            background: transparent;
+            color: var(--text-secondary);
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .filter-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .filter-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+
+        .content-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .content-card:hover {
+            border-color: var(--primary);
+            background: var(--hover-bg);
+        }
+
+        .content-card.hidden {
+            display: none;
+        }
+
+        .content-card-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+
+        .content-card-subtitle {
+            font-size: 14px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .content-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .content-list li {
+            padding: 12px 0;
+            padding-left: 25px;
+            position: relative;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .content-list li:before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 16px;
+            width: 6px;
+            height: 6px;
+            background: var(--primary);
+            border-radius: 50%;
+        }
+
+        /* Accordion */
+        .accordion {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+
+        .accordion-header {
+            padding: 20px;
+            background: var(--hover-bg);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: 1px solid var(--border-color);
+        }
+
+        .accordion-header:hover {
+            background: var(--dark-bg);
+            border-color: var(--primary);
+        }
+
+        .accordion-toggle {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            transition: transform 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .accordion.active .accordion-toggle {
+            transform: rotate(180deg);
+        }
+
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .accordion.active .accordion-content {
+            max-height: 2000px;
+        }
+
+        .accordion-body {
+            padding: 30px;
+            color: var(--text-secondary);
+            line-height: 1.8;
+        }
+
+        .accordion-body p {
+            margin-bottom: 15px;
+        }
+
+        /* Timeline */
+        .timeline {
+            position: relative;
+            padding: 30px 0;
+        }
+
+        .timeline-item {
+            display: grid;
+            grid-template-columns: 150px 1fr;
+            gap: 40px;
+            margin-bottom: 50px;
+            align-items: flex-start;
+        }
+
+        .timeline-marker {
+            position: relative;
+            padding: 20px;
+            background: var(--card-bg);
+            border: 2px solid var(--primary);
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 600;
+            color: var(--primary);
+            height: fit-content;
+        }
+
+        .timeline-content {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 30px;
+            transition: all 0.3s ease;
+        }
+
+        .timeline-content:hover {
+            border-color: var(--primary);
+            background: var(--hover-bg);
+        }
+
+        .timeline-content h4 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+
+        .timeline-content ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .timeline-content li {
+            padding: 8px 0;
+            padding-left: 20px;
+            position: relative;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .timeline-content li:before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 11px;
+            width: 4px;
+            height: 4px;
+            background: var(--accent-green);
+            border-radius: 50%;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--card-bg);
+            border-top: 1px solid var(--border-color);
+            padding: 40px 20px;
+            margin-top: 80px;
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .sources-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .source-item {
+            background: var(--hover-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            font-size: 13px;
+        }
+
+        .source-item a {
+            color: var(--primary);
+            text-decoration: none;
+            word-break: break-word;
+        }
+
+        .source-item a:hover {
+            text-decoration: underline;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .nav-links {
+                display: none;
+            }
+
+            .hamburger {
+                display: flex;
+            }
+
+            .section-title {
+                font-size: 36px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            }
+
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .timeline-item {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .filter-buttons {
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .nav-container {
+                height: 60px;
+                padding: 0 15px;
+            }
+
+            .nav-logo {
+                font-size: 16px;
+            }
+
+            .section {
+                padding: 40px 15px;
+            }
+
+            .section-title {
+                font-size: 28px;
+            }
+
+            .section-subtitle {
+                font-size: 16px;
+            }
+
+            .stat-card {
+                padding: 25px;
+            }
+
+            .stat-number {
+                font-size: 32px;
+            }
+
+            .quiz-options {
+                grid-template-columns: 1fr;
+            }
+
+            .content-card {
+                padding: 20px;
+            }
+        }
+
+        /* Animations */
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes countUp {
+            from {
+                counter-increment: counter 0;
+            }
+            to {
+                counter-increment: counter var(--target);
+            }
+        }
+
+        .stat-number.counter {
+            counter-reset: counter 0;
+            animation: countUp 2s ease-out forwards;
+        }
+
+        /* SVG Styles */
+        svg {
+            filter: drop-shadow(0 4px 12px rgba(4, 159, 217, 0.1));
+        }
+
+        .shape-circle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+        }
+
+        .shape-circle.blue {
+            background: var(--primary);
+            color: white;
+        }
+
+        .shape-circle.green {
+            background: var(--accent-green);
+            color: var(--dark-bg);
+        }
+
+        .shape-circle.orange {
+            background: var(--accent-orange);
+            color: white;
+        }
+
+        .shape-circle.purple {
+            background: var(--accent-purple);
+            color: white;
+        }
+
+        .shape-square {
+            width: 12px;
+            height: 12px;
+            display: inline-block;
+            margin-right: 8px;
+        }
+
+        .shape-square.blue {
+            background: var(--primary);
+        }
+
+        .shape-square.green {
+            background: var(--accent-green);
+        }
+
+        .shape-square.orange {
+            background: var(--accent-orange);
+        }
+
+        .shape-square.red {
+            background: var(--accent-red);
+        }
+
+        .shape-square.purple {
+            background: var(--accent-purple);
+        }
+
+        /* Code Block */
+        .code-block {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: var(--accent-green);
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+
+        /* Badge */
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: var(--border-color);
+            color: var(--text-secondary);
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            margin-right: 8px;
+            margin-bottom: 8px;
+        }
+
+        .badge.primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .badge.green {
+            background: var(--accent-green);
+            color: var(--dark-bg);
+        }
+
+        .badge.orange {
+            background: var(--accent-orange);
+            color: white;
+        }
+
+        .badge.purple {
+            background: var(--accent-purple);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-container">
+            <a href="#" class="nav-logo">From Zero to Hero</a>
+            <ul class="nav-links">
+                <li><a href="#overview" class="nav-link active">Overview</a></li>
+                <li><a href="#assessment" class="nav-link">Assessment</a></li>
+                <li><a href="#level1" class="nav-link">Level 1</a></li>
+                <li><a href="#level2" class="nav-link">Level 2</a></li>
+                <li><a href="#level3" class="nav-link">Level 3</a></li>
+                <li><a href="#level4" class="nav-link">Level 4</a></li>
+                <li><a href="#level5" class="nav-link">Level 5</a></li>
+                <li><a href="#deepdive" class="nav-link">Deep Dive</a></li>
+                <li><a href="#roadmap" class="nav-link">Roadmap</a></li>
+            </ul>
+            <div class="nav-controls">
+                <button class="mode-toggle" id="modeToggle" title="Toggle dark/light mode"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+                <div class="hamburger" id="hamburger">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+        </div>
+        <div class="progress-bar" id="progressBar"></div>
+    </nav>
+
+    <!-- Main Content -->
+    <main>
+        <!-- Section 0: Overview -->
+        <section id="overview" class="section">
+            <div class="section-header">
+                <h1 class="section-title">Enterprise Observability Framework</h1>
+                <p class="section-subtitle">A vendor-agnostic maturity framework with Cisco-aligned recommendations.</p>
+            </div>
+
+            <div class="section-header" style="margin-top: 50px;">
+                <h2 style="font-size: 28px; color: var(--text-primary); margin-bottom: 20px;">The Business Case for Observability</h2>
+            </div>
+
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card">
+                    <div class="stat-number counter" data-target="700" data-prefix="$" data-suffix="B">0</div>
+                    <div class="stat-label">Annual Business Loss from IT Downtime</div>
+                    <div class="stat-source">Uptime Institute 2022 Outage Analysis</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number counter" data-target="70" data-suffix="%">0</div>
+                    <div class="stat-label">Outages Caused by Third-Party Operators</div>
+                    <div class="stat-source">IHS: Cost of Server, App & Network Downtime</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number counter" data-target="274" data-suffix="%">0</div>
+                    <div class="stat-label">ROI Within 3 Years with ThousandEyes</div>
+                    <div class="stat-source">Forrester TEI Study, Cisco ThousandEyes</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number counter" data-target="76" data-suffix="%">0</div>
+                    <div class="stat-label">Fewer Hours Resolving Outages</div>
+                    <div class="stat-source">New Relic 2024 Observability Forecast</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number counter" data-target="5600" data-prefix="$">0</div>
+                    <div class="stat-label">Average Cost Per Minute of Downtime</div>
+                    <div class="stat-source">Gartner Research</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number counter" data-target="60" data-suffix="%">0</div>
+                    <div class="stat-label">Organizations at Mature Observability Level</div>
+                    <div class="stat-source">Grafana Labs 2025 Observability Survey</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number counter" data-target="80" data-suffix="%">0</div>
+                    <div class="stat-label">MTTI Reduction for P1 Incidents</div>
+                    <div class="stat-source">Forrester TEI — End User Monitoring</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number counter" data-target="650" data-suffix="B+">0</div>
+                    <div class="stat-label">Daily Measurements Powering Internet Insights</div>
+                    <div class="stat-source">Cisco ThousandEyes Platform Data</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 1: Assessment -->
+        <section id="assessment" class="section">
+            <div class="section-header">
+                <h2 class="section-title">Maturity Assessment</h2>
+                <p class="section-subtitle">Take our 10-question assessment to understand your current observability posture and get personalized recommendations.</p>
+            </div>
+
+            <div class="quiz-container" id="quizContainer">
+                <div id="quizQuestions"></div>
+                <button class="assessment-submit" onclick="submitAssessment()">Calculate My Maturity Level</button>
+            </div>
+
+            <div class="results-container" id="resultsContainer">
+                <div style="background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 30px; margin-bottom: 30px;">
+                    <h3 style="font-size: 22px; margin-bottom: 20px;">Your Assessment Results</h3>
+                    <div class="results-grid">
+                        <div class="radar-container">
+                            <svg id="radarChart" viewBox="0 0 400 400" width="300" height="300"></svg>
+                        </div>
+                        <div class="results-text">
+                            <div class="maturity-level" id="maturityLevel">3</div>
+                            <div class="maturity-label" id="maturityLabel">Integrated - Unified Visibility</div>
+                            <div class="domain-scores" id="domainScores"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="recommendations" id="recommendationsBox">
+                    <h3>Top 3 Recommended Next Steps</h3>
+                    <div id="recommendationsList"></div>
+                </div>
+
+                <div class="recommendations" style="border-color: var(--primary); margin-top: 30px;">
+                    <h3 style="color: var(--primary);">Cisco & ThousandEyes Recommendations Based on Your Gaps</h3>
+                    <div id="productRecommendations"></div>
+                </div>
+
+                <button class="assessment-submit" style="margin-top: 30px;" onclick="resetAssessment()">Retake Assessment</button>
+            </div>
+        </section>
+
+        <!-- Section 2: Level 1 -->
+        <section id="level1" class="section">
+            <div class="section-header">
+                <div class="level-header">
+                    <div class="level-indicator level-1">1</div>
+                    <div class="level-info">
+                        <h3>Level 1: Reactive — Foundation</h3>
+                        <p>Basic device discovery, syslog aggregation, and uptime monitoring. Primarily reactive alerting based on static thresholds.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="filter-buttons">
+                <button class="filter-btn active" onclick="filterCards(this, 'all')">Show All</button>
+                <button class="filter-btn" onclick="filterCards(this, 'agnostic')">Vendor Agnostic</button>
+                <button class="filter-btn" onclick="filterCards(this, 'cisco')">Cisco</button>
+                <button class="filter-btn" onclick="filterCards(this, 'thousandeyes')">ThousandEyes</button>
+            </div>
+
+            <div id="level1Content"></div>
+        </section>
+
+        <!-- Section 3: Level 2 -->
+        <section id="level2" class="section">
+            <div class="section-header">
+                <div class="level-header">
+                    <div class="level-indicator level-2">2</div>
+                    <div class="level-info">
+                        <h3>Level 2: Proactive — Beyond Up/Down</h3>
+                        <p>NetFlow analysis, synthetic monitoring, baseline-driven alerting, and visibility into third-party networks.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="filter-buttons">
+                <button class="filter-btn active" onclick="filterCards(this, 'all')">Show All</button>
+                <button class="filter-btn" onclick="filterCards(this, 'agnostic')">Vendor Agnostic</button>
+                <button class="filter-btn" onclick="filterCards(this, 'cisco')">Cisco</button>
+                <button class="filter-btn" onclick="filterCards(this, 'thousandeyes')">ThousandEyes</button>
+            </div>
+
+            <div id="level2Content"></div>
+        </section>
+
+        <!-- Section 4: Level 3 -->
+        <section id="level3" class="section">
+            <div class="section-header">
+                <div class="level-header">
+                    <div class="level-indicator level-3">3</div>
+                    <div class="level-info">
+                        <h3>Level 3: Integrated — Unified Visibility</h3>
+                        <p>Three pillars of observability (metrics, logs, traces) unified on a single platform with SLO tracking and RUM.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="filter-buttons">
+                <button class="filter-btn active" onclick="filterCards(this, 'all')">Show All</button>
+                <button class="filter-btn" onclick="filterCards(this, 'agnostic')">Vendor Agnostic</button>
+                <button class="filter-btn" onclick="filterCards(this, 'cisco')">Cisco</button>
+                <button class="filter-btn" onclick="filterCards(this, 'thousandeyes')">ThousandEyes</button>
+            </div>
+
+            <div id="level3Content"></div>
+        </section>
+
+        <!-- Section 5: Level 4 -->
+        <section id="level4" class="section">
+            <div class="section-header">
+                <div class="level-header">
+                    <div class="level-indicator level-4">4</div>
+                    <div class="level-info">
+                        <h3>Level 4: Advanced — AI-Driven Intelligence</h3>
+                        <p>AIOps, machine learning-based anomaly detection, automated incident response, and ChatOps integration.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="filter-buttons">
+                <button class="filter-btn active" onclick="filterCards(this, 'all')">Show All</button>
+                <button class="filter-btn" onclick="filterCards(this, 'agnostic')">Vendor Agnostic</button>
+                <button class="filter-btn" onclick="filterCards(this, 'cisco')">Cisco</button>
+                <button class="filter-btn" onclick="filterCards(this, 'thousandeyes')">ThousandEyes</button>
+            </div>
+
+            <div id="level4Content"></div>
+        </section>
+
+        <!-- Section 6: Level 5 -->
+        <section id="level5" class="section">
+            <div class="section-header">
+                <div class="level-header">
+                    <div class="level-indicator level-5">5</div>
+                    <div class="level-info">
+                        <h3>Level 5: Autonomous — Self-Healing Infrastructure</h3>
+                        <p>Predictive operations, self-healing systems, business-aligned KPIs, and autonomous troubleshooting with Cisco AI Canvas.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="filter-buttons">
+                <button class="filter-btn active" onclick="filterCards(this, 'all')">Show All</button>
+                <button class="filter-btn" onclick="filterCards(this, 'agnostic')">Vendor Agnostic</button>
+                <button class="filter-btn" onclick="filterCards(this, 'cisco')">Cisco</button>
+                <button class="filter-btn" onclick="filterCards(this, 'thousandeyes')">ThousandEyes</button>
+            </div>
+
+            <div id="level5Content"></div>
+        </section>
+
+        <!-- Section 7: ThousandEyes Deep Dive -->
+        <section id="deepdive" class="section">
+            <div class="section-header">
+                <h2 class="section-title">ThousandEyes Deep Dive</h2>
+                <p class="section-subtitle">Comprehensive overview of ThousandEyes capabilities spanning network, application, and end-user monitoring.</p>
+            </div>
+
+            <div id="deepdiveContent"></div>
+        </section>
+
+        <!-- Section 8: Roadmap -->
+        <section id="roadmap" class="section">
+            <div class="section-header">
+                <h2 class="section-title">Implementation Roadmap</h2>
+                <p class="section-subtitle">A phased approach to building mature observability from foundation to autonomous operations.</p>
+            </div>
+
+            <div class="timeline" id="roadmapTimeline"></div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <h3 style="margin-bottom: 30px;">Sources & References</h3>
+            <div class="sources-list" id="sourcesList"></div>
+        </div>
+    </footer>
+
+    <script>
+        // ==================== CONFIGURATION ====================
+        const QUIZ_QUESTIONS = [
+            {
+                id: 1,
+                title: "Network Monitoring Infrastructure",
+                options: [
+                    { text: "None - no systematic network monitoring", level: 1 },
+                    { text: "Basic SNMP polling for device health", level: 2 },
+                    { text: "SNMP + NetFlow/IPFIX traffic analysis", level: 3 },
+                    { text: "Comprehensive NetFlow + synthetic tests + path visualization", level: 4 },
+                    { text: "AI-driven anomaly detection + predictive analytics + full-stack correlation", level: 5 }
+                ]
+            },
+            {
+                id: 2,
+                title: "Log Management & Correlation",
+                options: [
+                    { text: "No centralized logging", level: 1 },
+                    { text: "Basic syslog aggregation", level: 2 },
+                    { text: "Centralized logging with correlation rules", level: 3 },
+                    { text: "Advanced log analytics with ML-based insights", level: 4 },
+                    { text: "Unified logs/metrics/traces with autonomous root cause analysis", level: 5 }
+                ]
+            },
+            {
+                id: 3,
+                title: "Alerting Maturity",
+                options: [
+                    { text: "No structured alerting", level: 1 },
+                    { text: "Static threshold-based alerts", level: 2 },
+                    { text: "Dynamic baselines and multi-metric rules", level: 3 },
+                    { text: "ML-driven anomaly detection with noise suppression", level: 4 },
+                    { text: "Predictive alerts + autonomous remediation", level: 5 }
+                ]
+            },
+            {
+                id: 4,
+                title: "Cloud & SaaS Visibility",
+                options: [
+                    { text: "No cloud monitoring", level: 1 },
+                    { text: "Basic cloud agent deployment", level: 2 },
+                    { text: "Multi-cloud visibility with topology mapping", level: 3 },
+                    { text: "Cloud-native observability (VPC flows, distributed tracing)", level: 4 },
+                    { text: "Autonomous cloud insights with predictive scaling recommendations", level: 5 }
+                ]
+            },
+            {
+                id: 5,
+                title: "End-User Experience Monitoring",
+                options: [
+                    { text: "No end-user monitoring", level: 1 },
+                    { text: "Basic synthetic monitoring of key URLs", level: 2 },
+                    { text: "Synthetic + Real User Monitoring (RUM) from key locations", level: 3 },
+                    { text: "Comprehensive RUM + endpoint agents + full session analytics", level: 4 },
+                    { text: "Autonomous end-user experience optimization with AI insights", level: 5 }
+                ]
+            },
+            {
+                id: 6,
+                title: "Incident Response Maturity",
+                options: [
+                    { text: "Manual investigation - no structured process", level: 1 },
+                    { text: "Basic alerting with manual runbooks", level: 2 },
+                    { text: "Automated runbooks + ChatOps integration", level: 3 },
+                    { text: "AIOps platform with PagerDuty/ServiceNow integration", level: 4 },
+                    { text: "Autonomous incident resolution with self-healing systems", level: 5 }
+                ]
+            },
+            {
+                id: 7,
+                title: "Tool Consolidation",
+                options: [
+                    { text: "8+ monitoring tools (fragmented)", level: 1 },
+                    { text: "5-7 tools (multiple platforms)", level: 2 },
+                    { text: "3-4 tools (some integration)", level: 3 },
+                    { text: "1-2 tools (mostly unified)", level: 4 },
+                    { text: "Single unified platform or tightly integrated stack", level: 5 }
+                ]
+            },
+            {
+                id: 8,
+                title: "Third-Party Network Visibility",
+                options: [
+                    { text: "No visibility into ISP/CDN/cloud provider performance", level: 1 },
+                    { text: "Basic carrier reports", level: 2 },
+                    { text: "Synthetic tests showing ISP/CDN performance", level: 3 },
+                    { text: "Real-time path visualization + ISP/SaaS outage detection", level: 4 },
+                    { text: "Full provider accountability with predictive network optimization", level: 5 }
+                ]
+            },
+            {
+                id: 9,
+                title: "AI & ML Adoption",
+                options: [
+                    { text: "None", level: 1 },
+                    { text: "Basic anomaly detection", level: 2 },
+                    { text: "ML-based baselines and pattern detection", level: 3 },
+                    { text: "AIOps platform with predictive capabilities", level: 4 },
+                    { text: "Autonomous AI agents for incident detection and resolution", level: 5 }
+                ]
+            },
+            {
+                id: 10,
+                title: "Business Alignment",
+                options: [
+                    { text: "No connection to business KPIs", level: 1 },
+                    { text: "Basic uptime SLAs", level: 2 },
+                    { text: "SLOs tied to business outcomes", level: 3 },
+                    { text: "Revenue impact tracking + error budgets", level: 4 },
+                    { text: "Real-time business impact scoring + autonomous optimization", level: 5 }
+                ]
+            }
+        ];
+
+        const MATURITY_LEVELS = {
+            1: {
+                name: "Reactive — Foundation",
+                description: "Basic device discovery, syslog aggregation, and uptime monitoring.",
+                color: "#FF6B6B"
+            },
+            2: {
+                name: "Proactive — Beyond Up/Down",
+                description: "NetFlow analysis, synthetic monitoring, and baseline-driven alerting.",
+                color: "#F5A623"
+            },
+            3: {
+                name: "Integrated — Unified Visibility",
+                description: "Unified metrics, logs, traces, SLO tracking, and real user monitoring.",
+                color: "#049FD9"
+            },
+            4: {
+                name: "Advanced — AI-Driven Intelligence",
+                description: "AIOps, ML-based anomaly detection, and automated incident response.",
+                color: "#7B61FF"
+            },
+            5: {
+                name: "Autonomous — Self-Healing Infrastructure",
+                description: "Predictive operations, self-healing systems, and autonomous troubleshooting.",
+                color: "#00C48C"
+            }
+        };
+
+        const LEVEL_CONTENT = {
+            1: {
+                agnostic: {
+                    title: "SNMP Polling & Device Discovery",
+                    subtitle: "Vendor Agnostic",
+                    description: "SNMP v2c/v3 for device health monitoring and network discovery.",
+                    items: [
+                        "Zabbix — Open-source comprehensive monitoring",
+                        "LibreNMS — Open-source network monitoring",
+                        "Nagios — Open-source IT infrastructure monitoring",
+                        "SolarWinds — Commercial SNMP and device management",
+                        "PRTG — Commercial network monitoring",
+                        "LogicMonitor — Cloud-based monitoring platform"
+                    ]
+                },
+                cisco: {
+                    title: "Catalyst Center (formerly DNA Center)",
+                    subtitle: "Cisco Recommendation",
+                    description: "Enterprise-grade SNMP discovery, topology mapping, and assurance dashboards. Unified management for Catalyst, SD-WAN, and Meraki.",
+                    items: [
+                        "Automated device discovery and inventory",
+                        "Network topology visualization",
+                        "Health assessments and KPIs",
+                        "Integrated with full Cisco stack"
+                    ]
+                },
+                thousandeyes: {
+                    title: "Cloud Agents for External Monitoring",
+                    subtitle: "ThousandEyes Recommendation",
+                    description: "Immediate outside-in visibility from 1,000+ vantage points across 270+ cities in 69 countries. HTTP Server tests, DNS tests, and path visualization.",
+                    items: [
+                        "HTTP Server tests from global cloud agents",
+                        "No deployment required",
+                        "Visibility into external service availability",
+                        "650B+ daily measurements powering Internet Insights"
+                    ]
+                }
+            },
+            2: {
+                agnostic: {
+                    title: "NetFlow/IPFIX & Synthetic Monitoring",
+                    subtitle: "Vendor Agnostic",
+                    description: "Collect and analyze NetFlow/IPFIX data to understand traffic patterns. Implement synthetic tests from multiple vantage points.",
+                    items: [
+                        "NetFlow/IPFIX collectors (Cisco ASA, Juniper, open-source)",
+                        "Flow analysis tools: Cisco Tetration, Elasticsearch, Grafana Loki",
+                        "Synthetic monitoring: open-source Prometheus, commercial: Datadog, New Relic",
+                        "Baseline alerting on traffic and latency anomalies"
+                    ]
+                },
+                cisco: {
+                    title: "Meraki Dashboard & SD-WAN (Viptela)",
+                    subtitle: "Cisco Recommendation",
+                    description: "Enterprise branch and WAN visibility with real-time performance metrics, traffic analysis, and automated policy enforcement.",
+                    items: [
+                        "Meraki Dashboard for branch network health",
+                        "SD-WAN (Viptela) for WAN performance optimization",
+                        "Catalyst Center for NetFlow/IPFIX analytics",
+                        "Integrated alerting and dashboards"
+                    ]
+                },
+                thousandeyes: {
+                    title: "Enterprise Agents, Internet Insights & Traffic Insights",
+                    subtitle: "ThousandEyes Recommendation",
+                    description: "Deploy Enterprise Agents at key sites for comprehensive path visualization. Leverage Internet Insights for ISP and SaaS outage detection. Traffic Insights for flow-based performance analysis.",
+                    items: [
+                        "Enterprise Agents on Cisco hardware or VMs",
+                        "Path Visualization showing every hop across owned and unowned networks",
+                        "Internet Insights: 124+ monitored SaaS applications, ISP outage detection",
+                        "Traffic Insights: flow records correlated with synthetic performance, NBAR app recognition",
+                        "DNS Server and DNS Trace tests"
+                    ]
+                }
+            },
+            3: {
+                agnostic: {
+                    title: "Metrics + Logs + Traces (Three Pillars)",
+                    subtitle: "Vendor Agnostic",
+                    description: "Implement OpenTelemetry for distributed tracing and correlate metrics, logs, and traces. Deploy real user monitoring (RUM) from key locations.",
+                    items: [
+                        "Prometheus + Grafana for metrics",
+                        "ELK Stack or Graylog for log aggregation",
+                        "Jaeger or Zipkin for distributed tracing",
+                        "OpenTelemetry SDKs for application instrumentation",
+                        "SLO frameworks: Prometheus + Grafana SLO dashboards",
+                        "Open-source RUM: Open Web Analytics or commercial: Datadog RUM"
+                    ]
+                },
+                cisco: {
+                    title: "Full-Stack Observability with Splunk",
+                    subtitle: "Cisco Recommendation",
+                    description: "358% ROI with unified infrastructure monitoring, APM, log analytics, and security analytics. Single platform correlation of metrics, logs, and transactions.",
+                    items: [
+                        "Splunk Enterprise for unified log analytics",
+                        "Splunk Infrastructure Monitoring (Signalfx)",
+                        "Splunk Application Performance Monitoring (APM)",
+                        "Integration with Cisco stack (Catalyst, SD-WAN, Meraki)",
+                        "Business-aligned dashboards and alerting"
+                    ]
+                },
+                thousandeyes: {
+                    title: "Endpoint Agents & Cloud Insights",
+                    subtitle: "ThousandEyes Recommendation",
+                    description: "Deploy Endpoint Agents on employee devices for local network diagnostics and application response timing. Cloud Insights for multi-cloud visibility.",
+                    items: [
+                        "Endpoint Agents on laptops, desktops, and mobile devices",
+                        "Wi-Fi signal quality monitoring and local path tracing",
+                        "Cloud Insights: multi-cloud topology visualization",
+                        "AWS VPC flow log ingestion and analysis",
+                        "Cross-layer correlation of network and application metrics"
+                    ]
+                }
+            },
+            4: {
+                agnostic: {
+                    title: "AIOps & ML-Based Anomaly Detection",
+                    subtitle: "Vendor Agnostic",
+                    description: "Implement machine learning algorithms for unsupervised anomaly detection. Integrate ChatOps for automated incident response.",
+                    items: [
+                        "Prometheus + custom ML models for anomaly detection",
+                        "PagerDuty for incident orchestration and alerting",
+                        "Slack/Microsoft Teams/Webex integration for ChatOps",
+                        "Automated runbook execution via ServiceNow or Rundeck",
+                        "Event correlation and noise suppression"
+                    ]
+                },
+                cisco: {
+                    title: "Closed-Loop Operations & Splunk SOAR",
+                    subtitle: "Cisco Recommendation",
+                    description: "Closed-loop automation with ThousandEyes to Catalyst Center policy updates. Splunk SOAR for security automation and event response.",
+                    items: [
+                        "ThousandEyes alerting to Catalyst Center SD-WAN policy automation",
+                        "Splunk SOAR for security incident response",
+                        "Automated remediation workflows",
+                        "Integration with Webex for team collaboration"
+                    ]
+                },
+                thousandeyes: {
+                    title: "AI Assistant & Automated Root Cause Analysis",
+                    subtitle: "ThousandEyes Recommendation",
+                    description: "Natural language AI Assistant for event queries, summaries, and predictive recommendations. Automatic fault domain identification and root cause correlation.",
+                    items: [
+                        "AI Assistant for natural language queries",
+                        "Event summarization and impact analysis",
+                        "Anomaly detection with cross-layer correlation",
+                        "Automated root cause and fault domain identification",
+                        "Predictive recommendations based on historical patterns"
+                    ]
+                }
+            },
+            5: {
+                agnostic: {
+                    title: "Predictive Operations & Self-Healing",
+                    subtitle: "Vendor Agnostic",
+                    description: "Implement autonomous systems that predict and resolve issues before user impact. Predictive capacity planning and auto-scaling.",
+                    items: [
+                        "Predictive analytics models for capacity planning",
+                        "Automated scaling policies based on predictions",
+                        "Self-healing infrastructure with automated failover",
+                        "Business KPI mapping and revenue impact tracking",
+                        "Continuous optimization feedback loops"
+                    ]
+                },
+                cisco: {
+                    title: "Cisco AI Canvas",
+                    subtitle: "Cisco Recommendation",
+                    description: "Cisco's first Generative UI for cross-domain IT operations. A shared intelligent workspace with real-time telemetry, AI insights, and agentic intelligence for autonomous troubleshooting. Early access since August 2025.",
+                    items: [
+                        "Generative AI-powered user interface",
+                        "Autonomous AI agents for agentic investigations",
+                        "Real-time telemetry consolidation from ThousandEyes, Meraki, Splunk",
+                        "Autonomous runbook generation and execution",
+                        "Continuous learning from outcomes",
+                        "Autonomous troubleshooting across full IT stack",
+                        "Early access program active (Source: Cisco Newsroom, June 2025)"
+                    ]
+                },
+                thousandeyes: {
+                    title: "Full Digital Experience Assurance",
+                    subtitle: "ThousandEyes Recommendation",
+                    description: "Complete end-to-end visibility across owned and unowned infrastructure. Transaction-level monitoring with provider accountability and predictive optimization.",
+                    items: [
+                        "Transaction-level monitoring and alerting",
+                        "Provider accountability with data-backed SLAs",
+                        "Predictive network optimization",
+                        "Autonomous performance improvement recommendations",
+                        "Real-time digital experience scoring"
+                    ]
+                }
+            }
+        };
+
+        const DEEPDIVE_SECTIONS = [
+            {
+                title: "Cloud Agents",
+                content: "1,000+ vantage points deployed globally across 270+ cities in 69 countries. No agent deployment required. Immediate visibility into external service availability, CDN performance, and SaaS application health. Supported from the moment you create a ThousandEyes account."
+            },
+            {
+                title: "Enterprise Agents",
+                content: "Deployed on Cisco hardware (Catalyst, SD-WAN, Nexus), VMs, or containers. Same technology as Cloud Agents but installed within your infrastructure. Provides internal network visibility, path tracing across your own equipment, and correlation with cloud-based synthetic tests."
+            },
+            {
+                title: "Endpoint Agents",
+                content: "Monitor user experience on laptops, desktops, RoomOS systems, Cisco Secure Access clients, and mobile devices. Captures Wi-Fi signal quality, local network path tracing, and application response times from the end user's perspective."
+            },
+            {
+                title: "Internet Insights",
+                content: "Powered by 650B+ daily measurements from ThousandEyes' global monitoring network. Provides collective intelligence on 20K+ networks, 110+ SaaS applications, and 1100+ service providers. Real-time detection of ISP and cloud provider outages, SaaS application degradation, and regional network anomalies."
+            },
+            {
+                title: "Traffic Insights",
+                content: "Collect flow records from across your network and correlate with synthetic performance metrics. Visualize traffic by application, conversation, and subnet using Sankey graphs and stack charts. NBAR application recognition. Filter by location, device, interface, and destination. Drill down from Path Visualization to identify which traffic is experiencing loss or latency."
+            },
+            {
+                title: "Cloud Insights",
+                content: "Unified view of digital experiences across multi-cloud environments (AWS, Azure, GCP). Auto-discover cloud provider resources and visualize topology. Ingest AWS VPC flow logs, analyze traffic flow by account/region/zone/VPC/application. Detect infrastructure changes time-correlated with digital experience degradation."
+            },
+            {
+                title: "Path Visualization",
+                content: "Every hop across owned and unowned networks is captured and displayed. Bidirectional tracing shows the complete route from agent to target. Integrated outage detection identifies which network segment is responsible for packet loss or latency. Works across ISPs, CDNs, and cloud providers."
+            },
+            {
+                title: "AI Assistant",
+                content: "Natural language interface for querying events and metrics. Automatic event summarization and root cause analysis. Predictive recommendations based on historical patterns and correlation across multiple data sources."
+            },
+            {
+                title: "Cisco Integration",
+                content: "Embedded agents on Catalyst switches, SD-WAN appliances (Viptela), and Nexus devices. Automatic integration with Meraki dashboard. Native connectors to Cisco Webex for embedded collaboration. Seamless policy automation triggered by ThousandEyes events."
+            },
+            {
+                title: "Forrester TEI ROI",
+                content: "274% ROI within 3 years. Payback period under 6 months. 80% MTTI reduction for P1 incidents. Greater than 50% ITOps productivity boost. 5.5% revenue productivity gains. (Sources: Forrester TEI studies on Cisco ThousandEyes Enterprise Networks and End User Monitoring)"
+            },
+            {
+                title: "Customer Proof Points",
+                content: "10 out of 10 top US banks rely on ThousandEyes. 10 out of 10 top global software companies. 10 out of 10 top global automakers. 4 out of 5 top cloud providers. 4 out of 5 top global retailers. Media: 51% of business press coverage during major outages, 16.4B impressions, top media turn to ThousandEyes for analysis."
+            }
+        ];
+
+        const ROADMAP_PHASES = [
+            {
+                phase: "Phase 1",
+                duration: "Months 1-3",
+                title: "Foundation",
+                items: [
+                    "SNMP polling and device discovery",
+                    "Syslog centralization",
+                    "Basic uptime monitoring and alerting",
+                    "ThousandEyes Cloud Agents deployment"
+                ]
+            },
+            {
+                phase: "Phase 2",
+                duration: "Months 3-6",
+                title: "Proactive",
+                items: [
+                    "NetFlow/IPFIX traffic analysis",
+                    "Synthetic monitoring expansion",
+                    "Enterprise Agent deployment",
+                    "Internet Insights activation",
+                    "Traffic Insights configuration",
+                    "Catalyst Center deployment"
+                ]
+            },
+            {
+                phase: "Phase 3",
+                duration: "Months 6-12",
+                title: "Integrated",
+                items: [
+                    "Full-stack observability platform (Splunk)",
+                    "Endpoint Agent rollout",
+                    "Cloud Insights for multi-cloud",
+                    "OpenTelemetry instrumentation",
+                    "Unified dashboards and SLO definition",
+                    "Real User Monitoring (RUM) activation"
+                ]
+            },
+            {
+                phase: "Phase 4",
+                duration: "Months 12-18",
+                title: "Advanced",
+                items: [
+                    "AIOps platform implementation",
+                    "ML-based anomaly detection",
+                    "AI Assistant deployment",
+                    "Closed-loop automation",
+                    "ChatOps integration",
+                    "Incident automation runbooks"
+                ]
+            },
+            {
+                phase: "Phase 5",
+                duration: "Months 18-24+",
+                title: "Autonomous",
+                items: [
+                    "Cisco AI Canvas early access",
+                    "Self-healing infrastructure",
+                    "Business-aligned KPI tracking",
+                    "Predictive capacity planning",
+                    "Autonomous troubleshooting",
+                    "Continuous optimization loops"
+                ]
+            }
+        ];
+
+        const SOURCES = [
+            { title: "Forrester TEI: Cisco ThousandEyes Enterprise Networks", url: "https://www.cisco.com/c/en/us/solutions/service-provider/service-provider-network-transformation/thousandeyes.html" },
+            { title: "Forrester TEI: Cisco ThousandEyes End User Monitoring", url: "https://www.cisco.com/c/en/us/solutions/service-provider/service-provider-network-transformation/thousandeyes.html" },
+            { title: "Forrester TEI: Cisco Full-Stack Observability", url: "https://www.cisco.com/c/en/us/solutions/service-provider/service-provider-network-transformation/thousandeyes.html" },
+            { title: "New Relic 2024 Observability Forecast", url: "https://newrelic.com/resources/report/2024-observability-forecast" },
+            { title: "Grafana Labs 2025 Observability Survey", url: "https://grafana.com/docs/" },
+            { title: "Gartner Research on Downtime Costs", url: "https://www.gartner.com/" },
+            { title: "Uptime Institute 2022 Outage Analysis", url: "https://uptimeinstitute.com/" },
+            { title: "IHS: Cost of Server, Application & Network Downtime", url: "https://www.ihs.com/" },
+            { title: "Cisco ThousandEyes Traffic Insights", url: "https://www.cisco.com/c/en/us/products/networking/thousandeyes.html" },
+            { title: "Cisco ThousandEyes Cloud Insights", url: "https://www.cisco.com/c/en/us/products/networking/thousandeyes.html" },
+            { title: "Cisco Newsroom: AI Canvas Announcement", url: "https://newsroom.cisco.com/" }
+        ];
+
+        // ==================== UTILITIES ====================
+        function initializeQuiz() {
+            const container = document.getElementById('quizQuestions');
+            container.innerHTML = QUIZ_QUESTIONS.map((q, idx) => `
+                <div class="quiz-question">
+                    <div class="question-title">
+                        <span class="question-number">${q.id}</span>${q.title}
+                    </div>
+                    <div class="quiz-options">
+                        ${q.options.map((opt, oidx) => `
+                            <div class="quiz-option" onclick="selectOption(${idx}, ${oidx})" data-level="${opt.level}">
+                                ${opt.text}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectOption(qIdx, oIdx) {
+            const questions = document.querySelectorAll('.quiz-question');
+            const options = questions[qIdx].querySelectorAll('.quiz-option');
+            options.forEach(o => o.classList.remove('selected'));
+            options[oIdx].classList.add('selected');
+        }
+
+        function submitAssessment() {
+            const questions = document.querySelectorAll('.quiz-question');
+            const answers = [];
+            let allAnswered = true;
+
+            questions.forEach((q, idx) => {
+                const selected = q.querySelector('.quiz-option.selected');
+                if (selected) {
+                    answers.push(parseInt(selected.dataset.level));
+                } else {
+                    allAnswered = false;
+                }
+            });
+
+            if (!allAnswered) {
+                alert('Please answer all questions before submitting.');
+                return;
+            }
+
+            calculateResults(answers);
+        }
+
+        function calculateResults(answers) {
+            const avg = answers.reduce((a, b) => a + b) / answers.length;
+            const level = Math.round(avg);
+            const clampedLevel = Math.max(1, Math.min(5, level));
+
+            const domains = [
+                { name: 'Network Monitoring', score: answers[0] },
+                { name: 'Log Management', score: answers[1] },
+                { name: 'Alerting Maturity', score: answers[2] },
+                { name: 'Cloud & SaaS', score: answers[3] },
+                { name: 'End-User Experience', score: answers[4] },
+                { name: 'Incident Response', score: answers[5] },
+                { name: 'Tool Consolidation', score: answers[6] },
+                { name: 'Third-Party Visibility', score: answers[7] },
+                { name: 'AI & ML Adoption', score: answers[8] },
+                { name: 'Business Alignment', score: answers[9] }
+            ];
+
+            const weakDomains = domains.sort((a, b) => a.score - b.score).slice(0, 3);
+
+            displayResults(clampedLevel, domains, weakDomains);
+            document.getElementById('quizContainer').style.display = 'none';
+            document.getElementById('resultsContainer').classList.add('show');
+        }
+
+        function displayResults(level, domains, weakDomains) {
+            document.getElementById('maturityLevel').textContent = level;
+            document.getElementById('maturityLabel').textContent = MATURITY_LEVELS[level].name;
+
+            const domainScoresHTML = domains.map(d => `
+                <div class="domain-score">
+                    <div class="domain-name">${d.name}</div>
+                    <div class="domain-bar">
+                        <div class="domain-bar-fill" style="width: ${(d.score / 5) * 100}%;"></div>
+                    </div>
+                    <div class="domain-value">${d.score}/5</div>
+                </div>
+            `).join('');
+            document.getElementById('domainScores').innerHTML = domainScoresHTML;
+
+            drawRadarChart(domains);
+
+            const recommendations = [
+                `Focus on ${weakDomains[0].name} — currently at ${weakDomains[0].score}/5`,
+                `Improve ${weakDomains[1].name} — currently at ${weakDomains[1].score}/5`,
+                `Advance ${weakDomains[2].name} — currently at ${weakDomains[2].score}/5`
+            ];
+
+            const recommendationsHTML = recommendations.map(r => `
+                <div class="recommendation-item">${r}</div>
+            `).join('');
+            document.getElementById('recommendationsList').innerHTML = recommendationsHTML;
+
+            const productRecs = getProductRecommendations(level, weakDomains);
+            document.getElementById('productRecommendations').innerHTML = productRecs;
+        }
+
+        function getProductRecommendations(level, weakDomains) {
+            const recs = [];
+            if (level <= 2) {
+                recs.push("<strong>Cisco Catalyst Center:</strong> Begin with automated device discovery and SNMP polling for unified network management.");
+                recs.push("<strong>ThousandEyes Cloud Agents:</strong> Deploy immediately for outside-in visibility with zero installation overhead.");
+            }
+            if (level <= 3) {
+                recs.push("<strong>Cisco Meraki:</strong> For branch visibility and simplified network management.");
+                recs.push("<strong>ThousandEyes Enterprise Agents:</strong> Place at key locations for internal and external path visualization.");
+                recs.push("<strong>ThousandEyes Internet Insights:</strong> Gain collective intelligence on ISP and SaaS outages.");
+            }
+            if (level >= 3) {
+                recs.push("<strong>Cisco Splunk Full-Stack Observability:</strong> Unify metrics, logs, and traces on a single platform.");
+                recs.push("<strong>ThousandEyes Endpoint Agents:</strong> Monitor real user experience on employee devices.");
+                recs.push("<strong>ThousandEyes Cloud Insights:</strong> Multi-cloud visibility for AWS, Azure, and GCP.");
+            }
+            if (level >= 4) {
+                recs.push("<strong>ThousandEyes AI Assistant:</strong> Leverage natural language AI for event analysis and root cause identification.");
+                recs.push("<strong>Cisco Splunk SOAR:</strong> Automate incident response workflows.");
+            }
+            if (level >= 4.5) {
+                recs.push("<strong>Cisco AI Canvas:</strong> Join the early access program for generative AI-powered autonomous troubleshooting. Consolidates ThousandEyes, Meraki, and Splunk into a unified intelligent workspace.");
+            }
+            return recs.map(r => `<div class="recommendation-item">${r}</div>`).join('');
+        }
+
+        function drawRadarChart(domains) {
+            const svg = document.getElementById('radarChart');
+            svg.innerHTML = '';
+
+            const width = 400, height = 400;
+            const cx = width / 2, cy = height / 2;
+            const maxRadius = 150;
+            const levels = 5;
+            const angleSlice = (Math.PI * 2) / domains.length;
+
+            // Draw background circles
+            for (let i = 1; i <= levels; i++) {
+                const r = (maxRadius / levels) * i;
+                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                circle.setAttribute('cx', cx);
+                circle.setAttribute('cy', cy);
+                circle.setAttribute('r', r);
+                circle.setAttribute('fill', 'none');
+                circle.setAttribute('stroke', 'var(--border-color)');
+                circle.setAttribute('stroke-width', '1');
+                svg.appendChild(circle);
+            }
+
+            // Draw axes and data
+            const points = [];
+            domains.forEach((d, i) => {
+                const angle = angleSlice * i - Math.PI / 2;
+                const x = cx + maxRadius * (d.score / 5) * Math.cos(angle);
+                const y = cy + maxRadius * (d.score / 5) * Math.sin(angle);
+                points.push(`${x},${y}`);
+
+                // Draw axis line
+                const axisX = cx + maxRadius * Math.cos(angle);
+                const axisY = cy + maxRadius * Math.sin(angle);
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('x1', cx);
+                line.setAttribute('y1', cy);
+                line.setAttribute('x2', axisX);
+                line.setAttribute('y2', axisY);
+                line.setAttribute('stroke', 'var(--border-color)');
+                line.setAttribute('stroke-width', '1');
+                svg.appendChild(line);
+
+                // Draw label
+                const labelX = cx + (maxRadius + 30) * Math.cos(angle);
+                const labelY = cy + (maxRadius + 30) * Math.sin(angle);
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', labelX);
+                text.setAttribute('y', labelY);
+                text.setAttribute('text-anchor', 'middle');
+                text.setAttribute('dominant-baseline', 'middle');
+                text.setAttribute('fill', 'var(--text-secondary)');
+                text.setAttribute('font-size', '11');
+                text.textContent = d.name;
+                svg.appendChild(text);
+            });
+
+            // Draw data polygon
+            const polygon = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+            polygon.setAttribute('points', points.join(' '));
+            polygon.setAttribute('fill', 'rgba(4, 159, 217, 0.3)');
+            polygon.setAttribute('stroke', '#049FD9');
+            polygon.setAttribute('stroke-width', '2');
+            svg.appendChild(polygon);
+
+            // Draw data points
+            points.forEach((p, i) => {
+                const [x, y] = p.split(',');
+                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                circle.setAttribute('cx', x);
+                circle.setAttribute('cy', y);
+                circle.setAttribute('r', '4');
+                circle.setAttribute('fill', '#049FD9');
+                svg.appendChild(circle);
+            });
+        }
+
+        function resetAssessment() {
+            document.getElementById('resultsContainer').classList.remove('show');
+            document.getElementById('quizContainer').style.display = 'block';
+            document.querySelectorAll('.quiz-option').forEach(o => o.classList.remove('selected'));
+        }
+
+        function filterCards(btn, filter) {
+            btn.parentElement.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            const section = btn.closest('.section');
+            const cards = section.querySelectorAll('.content-card');
+            cards.forEach(card => {
+                if (filter === 'all' || card.dataset.type === filter) {
+                    card.classList.remove('hidden');
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+        }
+
+        function initializeLevelContent() {
+            for (let level = 1; level <= 5; level++) {
+                const content = LEVEL_CONTENT[level];
+                const container = document.getElementById(`level${level}Content`);
+                let html = '';
+
+                for (const [type, data] of Object.entries(content)) {
+                    html += `
+                        <div class="content-card" data-type="${type}">
+                            <div class="content-card-title">${data.title}</div>
+                            <div class="content-card-subtitle">${data.subtitle}</div>
+                            <p style="margin: 15px 0; color: var(--text-secondary);">${data.description}</p>
+                            <ul class="content-list">
+                                ${data.items.map(item => `<li>${item}</li>`).join('')}
+                            </ul>
+                        </div>
+                    `;
+                }
+
+                container.innerHTML = html;
+            }
+        }
+
+        function initializeDeepDive() {
+            const container = document.getElementById('deepdiveContent');
+            let html = '';
+
+            DEEPDIVE_SECTIONS.forEach((section, idx) => {
+                html += `
+                    <div class="accordion">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            ${section.title}
+                            <svg class="accordion-toggle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-body">${section.content}</div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function toggleAccordion(header) {
+            const accordion = header.parentElement;
+            accordion.classList.toggle('active');
+        }
+
+        function initializeRoadmap() {
+            const container = document.getElementById('roadmapTimeline');
+            let html = '';
+
+            ROADMAP_PHASES.forEach(phase => {
+                html += `
+                    <div class="timeline-item">
+                        <div class="timeline-marker">${phase.phase}<br><small style="font-size: 12px; font-weight: 400; margin-top: 8px; display: block;">${phase.duration}</small></div>
+                        <div class="timeline-content">
+                            <h4>${phase.title}</h4>
+                            <ul>
+                                ${phase.items.map(item => `<li>${item}</li>`).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function initializeSources() {
+            const container = document.getElementById('sourcesList');
+            let html = '';
+
+            SOURCES.forEach(source => {
+                html += `
+                    <div class="source-item">
+                        <strong>${source.title}</strong><br>
+                        <a href="${source.url}" target="_blank" rel="noopener noreferrer">${source.url}</a>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        // ==================== THEME TOGGLE ====================
+        const modeToggle = document.getElementById('modeToggle');
+        const htmlElement = document.documentElement;
+
+        function initTheme() {
+            const saved = localStorage.getItem('theme') || 'dark';
+            htmlElement.classList.toggle('light-mode', saved === 'light');
+            updateModeToggle();
+        }
+
+        function updateModeToggle() {
+            const isDark = !htmlElement.classList.contains('light-mode');
+            modeToggle.innerHTML = isDark ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>' : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+        }
+
+        modeToggle.addEventListener('click', () => {
+            htmlElement.classList.toggle('light-mode');
+            const newTheme = htmlElement.classList.contains('light-mode') ? 'light' : 'dark';
+            localStorage.setItem('theme', newTheme);
+            updateModeToggle();
+        });
+
+        // ==================== NAVIGATION ====================
+        const navLinks = document.querySelectorAll('.nav-link');
+        const sections = document.querySelectorAll('.section');
+
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const target = link.getAttribute('href').substring(1);
+                const section = document.getElementById(target);
+                if (section) {
+                    section.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+
+        window.addEventListener('scroll', () => {
+            const scrollPercent = (window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100;
+            document.getElementById('progressBar').style.width = scrollPercent + '%';
+
+            navLinks.forEach(link => link.classList.remove('active'));
+            sections.forEach(section => {
+                const rect = section.getBoundingClientRect();
+                if (rect.top <= 100 && rect.bottom >= 100) {
+                    const id = section.getAttribute('id');
+                    const link = document.querySelector(`a[href="#${id}"]`);
+                    if (link) link.classList.add('active');
+                }
+            });
+        });
+
+        // ==================== INTERSECTION OBSERVER ====================
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    if (entry.target.id === 'statsGrid') {
+                        animateCounters();
+                    }
+                }
+            });
+        }, { threshold: 0.1 });
+
+        sections.forEach(section => observer.observe(section));
+        const statsGrid = document.getElementById('statsGrid');
+        if (statsGrid) observer.observe(statsGrid);
+
+        function animateCounters() {
+            const counters = document.querySelectorAll('.stat-number.counter');
+            counters.forEach(counter => {
+                if (!counter.dataset.animated) {
+                    const target = parseInt(counter.dataset.target);
+                    const prefix = counter.dataset.prefix || '';
+                    const suffix = counter.dataset.suffix || '';
+                    const duration = 2000;
+                    const start = Date.now();
+                    const update = () => {
+                        const elapsed = Date.now() - start;
+                        const progress = Math.min(elapsed / duration, 1);
+                        const eased = 1 - Math.pow(1 - progress, 3);
+                        const current = Math.floor(target * eased);
+                        counter.textContent = prefix + current.toLocaleString() + suffix;
+                        if (progress < 1) requestAnimationFrame(update);
+                        else counter.textContent = prefix + target.toLocaleString() + suffix;
+                    };
+                    update();
+                    counter.dataset.animated = 'true';
+                }
+            });
+        }
+
+        // ==================== HAMBURGER MENU ====================
+        const hamburger = document.getElementById('hamburger');
+        let mobileMenuOpen = false;
+
+        hamburger.addEventListener('click', () => {
+            const navLinks = document.querySelector('.nav-links');
+            if (!mobileMenuOpen) {
+                navLinks.style.display = 'flex';
+                navLinks.style.position = 'absolute';
+                navLinks.style.flexDirection = 'column';
+                navLinks.style.top = '70px';
+                navLinks.style.left = '0';
+                navLinks.style.right = '0';
+                navLinks.style.background = 'var(--card-bg)';
+                navLinks.style.gap = '0';
+                navLinks.style.borderBottom = '1px solid var(--border-color)';
+                navLinks.style.zIndex = '999';
+                mobileMenuOpen = true;
+            } else {
+                navLinks.style.display = 'none';
+                mobileMenuOpen = false;
+            }
+        });
+
+        // ==================== INITIALIZATION ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            initializeQuiz();
+            initializeLevelContent();
+            initializeDeepDive();
+            initializeRoadmap();
+            initializeSources();
+            // Trigger counters after a short delay in case overview is already in view
+            setTimeout(() => {
+                const sg = document.getElementById('statsGrid');
+                if (sg) {
+                    const rect = sg.getBoundingClientRect();
+                    if (rect.top < window.innerHeight && rect.bottom > 0) {
+                        animateCounters();
+                    }
+                }
+            }, 300);
+        });
+    </script>
+</body>
+</html>
